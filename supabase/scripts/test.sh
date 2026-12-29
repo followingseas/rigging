@@ -110,7 +110,9 @@ has '종류가 다른 같은 이름' "$out" 'harness/cursor|Cursor|editor/cursor
 has '비슷한 이름' "$out" 'mcp/playwright|Playwright|mcp/playwright-mcp|Playwright MCP|이름 비슷함'
 has 'URL이 같은 항목' "$out" 'terminal/ghostty-terminal-app|Ghostty Terminal App|terminal/ghostty|Ghostty|URL 같음'
 hasnt '관계없는 항목은 나오지 않음' "$out" 'warp'
-hasnt '기준을 높이면 비슷한 이름이 빠짐' "$(find_dups -v threshold=0.95)" 'mcp/playwright|'
+out="$(find_dups -v threshold=0.95)"
+has '기준을 높여도 같은 이름은 나옴' "$out" 'harness/claudecode|'
+hasnt '기준을 높이면 비슷한 이름이 빠짐' "$out" 'mcp/playwright|'
 is '아무것도 바뀌지 않음' "$(snapshot)" "$before"
 
 scenario '미리 보기(기본)'
@@ -176,7 +178,9 @@ scenario '항목의 URL'
 has '미리 보기가 URL을 채운다고 알림' "$(merge -v source=skill/nolink -v target=skill/no-link)" 'source의 URL을 넣습니다'
 merge -v source=skill/nolink -v target=skill/no-link -v apply=on >/dev/null
 is '대상에 URL이 없으면 원본 것을 채움' "$(q "select url from public.catalog_items where slug = 'no-link'")" 'https://example.com/no-link'
-hasnt 'http(s)가 아닌 URL은 채운다고 알리지 않음' "$(merge -v source=skill/unsafelink -v target=skill/unsafe-link)" 'source의 URL을 넣습니다'
+out="$(merge -v source=skill/unsafelink -v target=skill/unsafe-link)"
+has 'http(s)가 아닌 URL의 미리 보기' "$out" '미리 보기입니다'
+hasnt 'http(s)가 아닌 URL은 채운다고 알리지 않음' "$out" 'source의 URL을 넣습니다'
 merge -v source=skill/unsafelink -v target=skill/unsafe-link -v apply=on >/dev/null
 is 'http(s)가 아닌 URL은 넘기지 않음' "$(q "select coalesce(url, '-') from public.catalog_items where slug = 'unsafe-link'")" '-'
 

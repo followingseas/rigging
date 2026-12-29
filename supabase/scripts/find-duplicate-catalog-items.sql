@@ -20,7 +20,9 @@ with item as (
   select
     ci.id, ci.kind, ci.name, ci.kind || '/' || ci.slug as ref, cu.user_count,
     row_number() over (order by cu.user_count desc, ci.created_by is null desc, ci.created_at, ci.id) as rank,
+    -- 앱이 slug에 남기는 글자(lib/slug.ts)와 같은 범위만 비교한다
     regexp_replace(lower(ci.name), '[^a-z0-9가-힣]', '', 'g') as name_key,
+    -- 후보를 놓치지 않도록 경로의 대소문자도 구분하지 않는다
     nullif(regexp_replace(lower(ci.url), '^https?://(www\.)?|/+$', '', 'g'), '') as url_key
   from public.catalog_items ci
   join public.catalog_usage cu on cu.id = ci.id
