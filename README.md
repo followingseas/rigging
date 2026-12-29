@@ -26,7 +26,7 @@ AI 에이전트 사용자들이 자신의 하네스 셋팅("rig")을 구조화�
 | Backend | Supabase (Postgres, Auth, RLS) |
 | 배포 | Vercel |
 
-인증은 GitHub OAuth를 사용합니다. 데이터베이스 스키마는 [`supabase/migrations`](supabase/migrations)에서 관리합니다.
+인증은 GitHub OAuth를 사용합니다. 데이터베이스 스키마는 [`supabase/migrations`](supabase/migrations)에서 관리합니다. 카탈로그의 중복 항목을 찾고 합치는 운영자용 스크립트는 [`supabase/scripts`](supabase/scripts)에 있습니다.
 
 ## License
 
