@@ -10,7 +10,7 @@ container="rigging-catalog-scripts-$$"
 failed=0
 passed=0
 
-trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+trap 'docker rm -f -v "$container" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$container" -e POSTGRES_HOST_AUTH_METHOD=trust \
   -v "$PWD:/supabase:ro" "$image" >/dev/null
 for _ in $(seq 60); do
@@ -119,6 +119,8 @@ out="$(merge "${cc[@]}")"
 has '미리 보기라고 알림' "$out" '미리 보기입니다'
 has '옮길 사용자' "$out" 'user1'
 has '합칠 사용자' "$out" 'user2'
+has '합치기 전의 주력과 순서' "$(merge "${cc[@]}" -At)" '|from source||from source|t|f|t|1|4|1'
+hasnt '주력 표시가 남으면 알리지 않음' "$out" '주력 표시가 사라집니다'
 is '아무것도 바뀌지 않음' "$(snapshot)" "$before"
 for value in off 0 '' maybe; do
   merge "${cc[@]}" -v "apply=$value" >/dev/null || true
@@ -156,9 +158,18 @@ db="${copy}_source"; admin -c "create database $db template $copy owner app_owne
 merge "${cc[@]}" -v apply=on -v keep_note=source >/dev/null
 is 'keep_note=source' "$(rig user2)" 'harness/claude-code,from source,t,1'
 
+scenario '중간에 실패할 때'
+q "create function public.fail() returns trigger language plpgsql as 'begin raise exception ''fail''; end'"
+q 'create trigger fail before delete on public.catalog_items for each row execute function public.fail()'
+before="$(snapshot)"
+is '원본을 지우지 못하면 실패' "$(status merge "${cc[@]}" -v apply=on)" 3
+is '앞에서 옮긴 것도 되돌아감' "$(snapshot)" "$before"
+is '트리거도 켜진 상태로 남음' "$(q "select tgenabled from pg_trigger where tgname = 'rig_items_touch_profile'")" O
+
 scenario '종류가 다른 항목'
 out="$(merge -v source=editor/cursor -v target=harness/cursor -v apply=on)"
 has '종류가 다르다고 알림' "$out" '종류가 다릅니다'
+has '주력 표시가 사라지는 사용자 수를 알림' "$out" '사용자 1명은 source에 있던 주력 표시가 사라집니다'
 is '주력 표시는 넘기지 않음' "$(rig user4)" $'editor/zed,untouched,f,0\nharness/cursor,-,f,1'
 
 scenario '항목의 URL'

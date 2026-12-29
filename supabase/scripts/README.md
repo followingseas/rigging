@@ -45,7 +45,7 @@ psql -X -v source='harness/claudecode' -v target='harness/claude-code' -v apply=
   -f supabase/scripts/merge-catalog-items.sql
 ```
 
-모든 변경은 한 transaction 안에서 하고, 중간에 실패하면 전부 되돌립니다. 커밋한 뒤에는 되돌리는 명령이 없으므로, 출력을 저장소 밖에 보관해 둡니다. 출력에는 합치기 전의 노트가 들어 있습니다.
+모든 변경은 한 transaction 안에서 하고, 중간에 실패하면 전부 되돌립니다. 커밋한 뒤에는 되돌리는 명령이 없으므로, 출력을 저장소 밖에 보관해 둡니다. 출력에는 합치기 전의 노트, 주력 표시, 순서가 들어 있습니다.
 
 ## 값을 합치는 규칙
 
@@ -54,7 +54,7 @@ psql -X -v source='harness/claudecode' -v target='harness/claude-code' -v apply=
 | `source`만 쓰던 사용자의 rig 항목 | 노트와 순서를 유지한 채 `target`으로 옮깁니다 |
 | 두 항목을 모두 쓰던 사용자의 rig 항목 | `target` 쪽 한 행만 남기고 아래 규칙으로 값을 합칩니다 |
 | 노트 | 한쪽에만 있으면 그 노트를 남깁니다. 서로 다르면 `-v keep_note=target` 또는 `-v keep_note=source`로 고르기 전까지 적용하지 않습니다 |
-| 주력 표시 | 한쪽이라도 주력이면 주력입니다. 두 항목의 종류가 다르면 `source`의 표시는 넘기지 않습니다 |
+| 주력 표시 | 한쪽이라도 주력이면 주력입니다. 두 항목의 종류가 다르면 `source`의 표시는 넘기지 않고, 표시가 사라지는 사용자 수를 알려 줍니다 |
 | 순서 | 앞선 쪽을 따릅니다 |
 | 항목의 이름, slug, 등록자 | `target`의 것을 남깁니다 |
 | 항목의 URL | `target`의 것을 남깁니다. 비어 있으면 `source`의 http(s) URL을 넣습니다 |

@@ -80,6 +80,10 @@ select
   case when s.note <> '' and t.note <> '' and s.note <> t.note
        then case o.keep_note when 'source' then s.note when 'target' then t.note end
        else coalesce(nullif(t.note, ''), nullif(s.note, '')) end as note,
+  s.is_primary as source_primary,
+  t.is_primary as target_primary,
+  s.position as source_position,
+  t.position as target_position,
   -- 주력 표시는 종류 안에서 고른 값이라 종류가 다르면 넘기지 않는다
   (source.kind = target.kind and s.is_primary) or coalesce(t.is_primary, false) as is_primary,
   least(s.position, t.position) as position
@@ -106,11 +110,19 @@ select exists (select 1 from pg_temp.merge_plan where note_conflict) as has_conf
        -- http(s)만 넘긴다 (lib/url.ts의 safeHttpUrl과 같은 조건)
        (select coalesce(target.url, '') = '' and coalesce(source.url ~* '^https?://', false)
         from pg_temp.merge_pair source, pg_temp.merge_pair target
-        where source.role = 'source' and target.role = 'target') as fill_url
+        where source.role = 'source' and target.role = 'target') as fill_url,
+       lost.n > 0 as has_lost_primary,
+       format('주의: 사용자 %s명은 source에 있던 주력 표시가 사라집니다.', lost.n) as lost_primary_message
+from (select count(*) as n from pg_temp.merge_plan where source_primary and not is_primary) as lost
 \gset
 
 \if :other_kind
   \echo '주의: 두 항목의 종류가 다릅니다. 옮긴 rig 항목은 target의 종류에 보입니다.'
+  \echo
+\endif
+
+\if :has_lost_primary
+  \echo :lost_primary_message
   \echo
 \endif
 
@@ -122,7 +134,8 @@ select exists (select 1 from pg_temp.merge_plan where note_conflict) as has_conf
 \echo '== rig (target_rig_id가 있으면 두 항목을 모두 가진 사용자이고, 한 행으로 합친다)'
 select username, source_rig_id, target_rig_id, source_note, target_note,
        case when note_conflict and note is null then '(정해야 함)' else note end as "남을 노트",
-       is_primary as "주력", position as "순서"
+       source_primary, target_primary, is_primary as "남을 주력",
+       source_position, target_position, position as "남을 순서"
 from pg_temp.merge_plan
 order by target_rig_id is null, username;
 
