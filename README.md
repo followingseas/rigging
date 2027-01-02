@@ -7,9 +7,17 @@
 
 **Share your AI agent harness setup.**
 
+[rigging.vercel.app](https://rigging.vercel.app)
+
 </div>
 
 AI 에이전트 사용자들이 자신의 하네스 셋팅("rig")을 구조화된 프로필로 공개하고, 다른 사람의 rig를 탐색·팔로우하는 커뮤니티입니다. rigging은 배의 돛대·돛줄·장비 일체를 뜻하는 항해 용어로, Followingseas의 항해 컨셉을 잇습니다.
+
+| 랜딩 | 프로필 |
+|---|---|
+| <img src="assets/screenshots/landing.png" alt="랜딩 화면: 서비스 소개, 최근 업데이트된 rig, 많이 쓰는 도구"> | <img src="assets/screenshots/profile.png" alt="프로필 화면: 카테고리별로 정리된 한 사용자의 rig"> |
+
+화면의 프로필과 사용자 수는 예시 데이터입니다.
 
 ## 주요 기능
 
